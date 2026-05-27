@@ -7,6 +7,7 @@ use crate::{
 };
 
 use font_types::Tag;
+#[cfg(feature = "kurbo")]
 use kurbo::Rect;
 use read_fonts::{FontRead, TopLevelTable};
 
@@ -78,6 +79,7 @@ impl Bbox {
     }
 }
 
+#[cfg(feature = "kurbo")]
 impl From<Rect> for Bbox {
     fn from(value: Rect) -> Self {
         Bbox {

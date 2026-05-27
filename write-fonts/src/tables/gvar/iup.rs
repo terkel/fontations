@@ -12,6 +12,7 @@ use std::collections::HashSet;
 use super::GlyphDelta;
 use crate::{round::OtRound, util::WrappingGet};
 
+#[cfg(feature = "kurbo")]
 use kurbo::{Point, Vec2};
 
 const NUM_PHANTOM_POINTS: usize = 4;
@@ -25,6 +26,7 @@ const NUM_PHANTOM_POINTS: usize = 4;
 /// See:
 /// * <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L470>
 /// * <https://learn.microsoft.com/en-us/typography/opentype/spec/gvar#inferred-deltas-for-un-referenced-point-numbers>
+#[cfg(feature = "kurbo")]
 pub fn iup_delta_optimize(
     deltas: Vec<Vec2>,
     coords: Vec<Point>,
@@ -96,6 +98,7 @@ pub enum IupError {
 /// Check if IUP _might_ be possible. If not then we *must* encode the value at this index.
 ///
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L238-L290>
+#[cfg(feature = "kurbo")]
 fn must_encode_at(deltas: &[Vec2], coords: &[Point], tolerance: f64, at: usize) -> bool {
     let ld = *deltas.wrapping_prev(at);
     let d = deltas[at];
@@ -157,6 +160,7 @@ fn must_encode_at(deltas: &[Vec2], coords: &[Point], tolerance: f64, at: usize) 
 /// programming solution clear stop points which speeds it up considerably.
 ///
 /// Rust port of <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L218>
+#[cfg(feature = "kurbo")]
 fn iup_must_encode(
     deltas: &[Vec2],
     coords: &[Point],
@@ -183,6 +187,7 @@ trait Coord {
     fn set(&mut self, coord: Axis2D, value: f64);
 }
 
+#[cfg(feature = "kurbo")]
 impl Coord for Point {
     fn get(&self, axis: Axis2D) -> f64 {
         match axis {
@@ -199,6 +204,7 @@ impl Coord for Point {
     }
 }
 
+#[cfg(feature = "kurbo")]
 impl Coord for Vec2 {
     fn get(&self, axis: Axis2D) -> f64 {
         match axis {
@@ -220,6 +226,7 @@ impl Coord for Vec2 {
 /// coordinates `coords`.
 ///
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L53>
+#[cfg(feature = "kurbo")]
 fn iup_segment(coords: &[Point], rc1: Point, rd1: Vec2, rc2: Point, rd2: Vec2) -> Vec<Vec2> {
     // rc1 = reference coord 1
     // rd1 = reference delta 1
@@ -271,6 +278,7 @@ fn iup_segment(coords: &[Point], rc1: Point, rd1: Vec2, rc2: Point, rd2: Vec2) -
 /// See [iup_contour_optimize_dp] comments for context on from/to range restrictions.
 ///
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L187>
+#[cfg(feature = "kurbo")]
 fn can_iup_in_between(
     deltas: &[Vec2],
     coords: &[Point],
@@ -311,6 +319,7 @@ fn can_iup_in_between(
 }
 
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L327>
+#[cfg(feature = "kurbo")]
 fn iup_initial_lookback(deltas: &[Vec2]) -> usize {
     std::cmp::min(deltas.len(), 8usize) // no more than 8!
 }
@@ -330,6 +339,7 @@ struct OptimizeDpResult {
 ///
 /// As major speedup, we stop looking further whenever we see a point we are certain requires explicit encoding.
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L308>
+#[cfg(feature = "kurbo")]
 fn iup_contour_optimize_dp(
     deltas: &[Vec2],
     coords: &[Point],
@@ -411,6 +421,7 @@ fn iup_contour_optimize_dp(
 /// 'optional'.
 ///
 /// <https://github.com/fonttools/fonttools/blob/6a13bdc2e668334b04466b288d31179df1cff7be/Lib/fontTools/varLib/iup.py#L369>
+#[cfg(feature = "kurbo")]
 fn iup_contour_optimize(
     deltas: &mut [Vec2],
     coords: &mut [Point],
