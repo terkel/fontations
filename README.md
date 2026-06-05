@@ -50,9 +50,7 @@ graph LR
     subgraph fontations[fontations repo]
         fauntlet[fauntlet\ncompares Skrifa & freetype]
         font-types[font-types\ndefinitions of types\nfrom OpenType and a bit more]
-        incremental-font-transfer[incremental-font-transfer\nclient side IFT patch application]
         read-fonts[read-fonts\nparses and reads OpenType fonts]
-        skera[skera\nsubsetting\ncreate font subsets]
         skrifa[skrifa\nhigher level lib\nfor reading OpenType fonts]
         write-fonts[write-fonts\ncreates and edits font-files]
     end
@@ -65,8 +63,9 @@ graph LR
     freetype-rs[freetype-rs\nbindings for the FreeType library]
 
     %% Now define the edges.
-    %% Up to date as of June 2026
-    %% Can be updated by inspecting all Cargo.toml files.
+    %% Made by hand on March 20, 2024, probably not completely correct.
+    %% Should be easy to automate if we want to, main thing is to
+    %% define the crates of interest.
     fauntlet --> skrifa
     fauntlet --> freetype-rs
     read-fonts --> font-types
@@ -75,13 +74,6 @@ graph LR
     write-fonts --> read-fonts
     write-fonts --> kurbo
     norad --> kurbo
-    skera --> skrifa
-    skera --> write-fonts
-    incremental-font-transfer --> font-types
-    incremental-font-transfer --> read-fonts
-    incremental-font-transfer --> skrifa
-    incremental-font-transfer --> write-fonts
-    incremental-font-transfer --> skera
 ```
 
 ## codegen
